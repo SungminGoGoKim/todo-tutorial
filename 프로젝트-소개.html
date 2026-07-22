@@ -1,0 +1,586 @@
+<!doctype html>
+<title>Todo Tutorial — 프로젝트 소개</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root {
+    --primary: #4f46e5;
+    --primary-dark: #1e1b4b;
+    --primary-soft: #eef2ff;
+    --accent: #ec4899;
+    --purple: #9333ea;
+    --text-dark: #1e1b2e;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --white: #ffffff;
+    --font-head: Cambria, Georgia, "Noto Serif KR", serif;
+    --font-body: Calibri, "Segoe UI", "Malgun Gothic", sans-serif;
+    --font-mono: "Courier New", Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    color: var(--text-dark);
+    background: var(--white);
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  section {
+    min-height: 100vh;
+    padding: 4.5rem 6vw;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  section.light { background: var(--white); }
+  section.dark {
+    background: var(--primary-dark);
+    color: var(--white);
+  }
+
+  .glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(10px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .kicker {
+    position: absolute;
+    top: 2rem;
+    left: 6vw;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+  .dark .kicker { color: #c7d2fe; }
+  .page-num {
+    position: absolute;
+    top: 2rem;
+    right: 6vw;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #c7d2fe;
+    font-variant-numeric: tabular-nums;
+  }
+  .light .page-num { color: #c7d2fe; }
+  .dark .page-num { color: #6366f1; }
+
+  .content { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; width: 100%; }
+
+  h1, h2, h3 { font-family: var(--font-head); font-weight: 700; text-wrap: balance; margin: 0; }
+  h1 { font-size: clamp(2.4rem, 5vw, 4rem); }
+  h2 { font-size: clamp(1.7rem, 3.2vw, 2.4rem); }
+  p { margin: 0; }
+  .muted { color: var(--muted); }
+  .dark .muted { color: #c7d2fe; }
+
+  .icon-circle {
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    background: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--white);
+  }
+  .icon-circle.accent { background: var(--accent); }
+  .icon-circle svg { width: 1.35rem; height: 1.35rem; display: block; }
+
+  .tag-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 2rem; }
+  .tag {
+    padding: 0.5rem 1rem;
+    border-radius: 0.6rem;
+    background: #312e81;
+    border: 1px solid #4338ca;
+    color: #e0e7ff;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  /* ---- Hero (slide 1) ---- */
+  #s1 .eyebrow { color: #f0abfc; font-weight: 700; font-size: 0.9rem; letter-spacing: 0.12em; text-transform: uppercase; }
+  #s1 h1 {
+    margin-top: 0.9rem;
+    background: linear-gradient(90deg, #a5b4fc, #f0abfc, #a5b4fc);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: gradient-shift 8s linear infinite;
+  }
+  @keyframes gradient-shift { to { background-position: 300% 0; } }
+  #s1 .sub { margin-top: 1.1rem; font-size: 1.15rem; color: #c7d2fe; max-width: 640px; }
+  #s1 .link { margin-top: 3rem; font-size: 0.85rem; color: #8183c7; }
+
+  /* ---- Overview (slide 2) ---- */
+  #overview .grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3rem; align-items: start; }
+  #overview .lead { margin-top: 1.5rem; color: var(--muted); font-size: 1.02rem; max-width: 46ch; }
+  .stat-card {
+    background: var(--primary-soft);
+    border-radius: 0.75rem;
+    padding: 1.4rem;
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+  .stat-card + .stat-card { margin-top: 1rem; }
+  .stat-card h3 { font-family: var(--font-body); font-size: 1.02rem; font-weight: 700; }
+  .stat-card p { margin-top: 0.35rem; color: var(--muted); font-size: 0.92rem; }
+
+  /* ---- Stack grid (slide 3) ---- */
+  .stack-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin-top: 2.5rem; }
+  .stack-card {
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    padding: 1.3rem;
+    box-shadow: 0 2px 10px rgba(30, 27, 75, 0.06);
+  }
+  .stack-card h3 { font-family: var(--font-body); font-size: 1.02rem; font-weight: 700; margin-top: 0.9rem; }
+  .stack-card p { margin-top: 0.3rem; font-size: 0.85rem; color: var(--muted); }
+
+  /* ---- Quote / architecture (slide 4) ---- */
+  #arch h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); line-height: 1.25; margin-top: 1.6rem; }
+  #arch .rules { margin-top: 2.3rem; display: flex; flex-direction: column; gap: 1rem; max-width: 720px; }
+  #arch .rule { display: flex; gap: 0.75rem; align-items: flex-start; }
+  #arch .rule .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--accent); margin-top: 0.55rem; flex-shrink: 0; }
+  #arch .rule p { color: #c7d2fe; font-size: 0.95rem; }
+
+  /* ---- Feature rows (slides 5, 6) ---- */
+  .feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-top: 2.3rem; }
+  .feature-card { background: var(--primary-soft); border-radius: 0.75rem; padding: 1.4rem; }
+  .feature-card .row { display: flex; align-items: center; gap: 0.8rem; }
+  .feature-card h3 { font-family: var(--font-body); font-size: 1.05rem; font-weight: 700; }
+  .feature-card p { margin-top: 0.7rem; font-size: 0.9rem; color: var(--muted); }
+
+  /* ---- Data model (slide 7) ---- */
+  #model .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 2.5rem; margin-top: 2.3rem; align-items: start; }
+  .schema-card { background: var(--text-dark); border-radius: 0.75rem; padding: 1.8rem; }
+  .schema-card .type-name { color: var(--accent); font-family: var(--font-mono); font-size: 1.15rem; font-weight: 700; }
+  .field { margin-top: 1rem; }
+  .field .sig { font-family: var(--font-mono); font-size: 0.88rem; }
+  .field .fname { color: #93c5fd; font-weight: 700; }
+  .field .ftype { color: #fbcfe8; }
+  .field .fdesc { margin-top: 0.2rem; font-size: 0.78rem; color: #a5b4fc; }
+  .enum-block + .enum-block { margin-top: 1.6rem; }
+  .enum-block h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.6rem; }
+  .badge-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .badge {
+    padding: 0.4rem 0.9rem;
+    border-radius: 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    border: 1.5px solid currentColor;
+    background: var(--white);
+  }
+  .note-card { margin-top: 1.6rem; background: var(--primary-soft); border-radius: 0.75rem; padding: 1.2rem; font-size: 0.88rem; color: var(--muted); }
+
+  /* ---- Structure (slide 8) ---- */
+  .dir-list { margin-top: 2.3rem; display: flex; flex-direction: column; }
+  .dir-row { display: flex; align-items: center; gap: 1.2rem; padding: 1rem 0; border-bottom: 1px solid var(--border); }
+  .dir-row:last-child { border-bottom: none; }
+  .dir-row .name { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; min-width: 9rem; }
+  .dir-row .desc { color: var(--muted); font-size: 0.92rem; }
+
+  /* ---- Workflow (slide 9) ---- */
+  #workflow .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 2.3rem; align-items: start; }
+  .code-pill { margin-top: 0.9rem; background: var(--text-dark); color: #93c5fd; font-family: var(--font-mono); font-size: 0.85rem; padding: 0.8rem 1.1rem; border-radius: 0.5rem; overflow-x: auto; }
+  .terminal { background: var(--primary-dark); border-radius: 0.75rem; padding: 1.4rem; }
+  .terminal .dots { display: flex; gap: 0.4rem; margin-bottom: 1rem; }
+  .terminal .dots span { width: 0.6rem; height: 0.6rem; border-radius: 50%; }
+  .terminal .dots span:nth-child(1) { background: #f87171; }
+  .terminal .dots span:nth-child(2) { background: #fbbf24; }
+  .terminal .dots span:nth-child(3) { background: #34d399; }
+  .terminal .line { font-family: var(--font-mono); font-size: 0.85rem; margin-top: 0.65rem; }
+  .terminal .cmd { color: #e0e7ff; }
+  .terminal .cmd .dollar { color: #6366f1; }
+  .terminal .cmt { color: #8183c7; font-size: 0.78rem; }
+  .step-title { display: flex; align-items: center; gap: 0.8rem; margin-top: 1.8rem; }
+  .step-title:first-child { margin-top: 0; }
+  .step-title h3 { font-family: var(--font-body); font-size: 1.02rem; font-weight: 700; }
+
+  /* ---- Closing (slide 10) ---- */
+  #closing h2 { font-size: clamp(1.9rem, 4vw, 2.7rem); line-height: 1.25; margin-top: 1.6rem; }
+  #closing .section-label { font-size: 0.85rem; font-weight: 700; color: #f0abfc; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2.6rem; }
+  #closing .link-line { margin-top: 0.8rem; color: #c7d2fe; font-size: 1rem; }
+  #closing hr { border: none; border-top: 1px solid #4338ca; max-width: 420px; margin: 2rem 0 0; }
+
+  /* ---- Nav dots ---- */
+  #navdots {
+    position: fixed;
+    right: 1.4rem;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    z-index: 10;
+  }
+  #navdots a {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--border);
+    display: block;
+    transition: background 0.2s, transform 0.2s;
+  }
+  #navdots a:hover, #navdots a:focus-visible { transform: scale(1.3); outline: none; }
+  #navdots a.active { background: var(--primary); }
+
+  @media (max-width: 860px) {
+    #navdots { display: none; }
+    section { padding: 5.5rem 6vw 3rem; }
+    #overview .grid, #model .grid, #workflow .grid { grid-template-columns: 1fr; }
+    .stack-grid, .feature-grid { grid-template-columns: 1fr; }
+    .dir-row { flex-direction: column; align-items: flex-start; gap: 0.3rem; }
+    .dir-row .name { min-width: 0; }
+  }
+
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+
+<nav id="navdots" aria-label="슬라이드 이동">
+  <a href="#s1" aria-label="1번 슬라이드"></a>
+  <a href="#s2" aria-label="2번 슬라이드"></a>
+  <a href="#s3" aria-label="3번 슬라이드"></a>
+  <a href="#s4" aria-label="4번 슬라이드"></a>
+  <a href="#s5" aria-label="5번 슬라이드"></a>
+  <a href="#s6" aria-label="6번 슬라이드"></a>
+  <a href="#s7" aria-label="7번 슬라이드"></a>
+  <a href="#s8" aria-label="8번 슬라이드"></a>
+  <a href="#s9" aria-label="9번 슬라이드"></a>
+  <a href="#s10" aria-label="10번 슬라이드"></a>
+</nav>
+
+<section id="s1" class="dark" data-slide="1">
+  <div class="glow" style="width:26rem;height:26rem;top:-10rem;right:-6rem;background:var(--purple);opacity:0.28;"></div>
+  <div class="glow" style="width:22rem;height:22rem;bottom:-8rem;left:-8rem;background:var(--accent);opacity:0.2;"></div>
+  <div class="content">
+    <div class="icon-circle accent" style="width:3.6rem;height:3.6rem;"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M208,144a15.78,15.78,0,0,1-10.42,14.94L146,178l-19,51.62a15.92,15.92,0,0,1-29.88,0L78,178l-51.62-19a15.92,15.92,0,0,1,0-29.88L78,110l19-51.62a15.92,15.92,0,0,1,29.88,0L146,110l51.62,19A15.78,15.78,0,0,1,208,144ZM152,48h16V64a8,8,0,0,0,16,0V48h16a8,8,0,0,0,0-16H184V16a8,8,0,0,0-16,0V32H152a8,8,0,0,0,0,16Zm88,32h-8V72a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16h8v8a8,8,0,0,0,16,0V96h8a8,8,0,0,0,0-16Z"></path></svg></div>
+    <p class="eyebrow" style="margin-top:1.6rem;">Claude Code Playbook · 실습 프로젝트</p>
+    <h1>Todo Tutorial</h1>
+    <p class="sub">Next.js와 shadcn/ui로 시작해, 단계별 브랜치를 따라가며 Claude Code 사용법을 익히는 작은 Todo 앱</p>
+    <div class="tag-row">
+      <span class="tag">Next.js 16</span>
+      <span class="tag">React 19</span>
+      <span class="tag">Tailwind CSS v4</span>
+      <span class="tag">shadcn/ui</span>
+      <span class="tag">TypeScript</span>
+      <span class="tag">bun</span>
+    </div>
+    <p class="link">docs.claude-hunt.com</p>
+  </div>
+</section>
+
+<section id="s2" class="light" data-slide="2">
+  <p class="kicker">프로젝트 개요</p>
+  <p class="page-num">02 / 10</p>
+  <div class="content" id="overview">
+  <div class="grid">
+    <div>
+      <h2>배우면서 만드는, 작은 Todo 앱</h2>
+      <p class="lead">Claude Code Playbook 강의의 실습용 저장소로, Next.js와 shadcn/ui로 시작한 작은 Todo 앱을 챕터마다 한 단계씩 발전시킵니다. 완성된 코드를 보는 대신, 실제 개발 흐름 속에서 Claude Code와 함께 기능을 쌓아가는 경험을 제공합니다.</p>
+    </div>
+    <div>
+      <div class="stat-card">
+        <div class="icon-circle"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M101.85,191.14C97.34,201,82.29,224,40,224a8,8,0,0,1-8-8c0-42.29,23-57.34,32.86-61.85a8,8,0,0,1,6.64,14.56c-6.43,2.93-20.62,12.36-23.12,38.91,26.55-2.5,36-16.69,38.91-23.12a8,8,0,1,1,14.56,6.64Zm122-144a16,16,0,0,0-15-15c-12.58-.75-44.73.4-71.4,27.07h0L88,108.7A8,8,0,0,1,76.67,97.39l26.56-26.57A4,4,0,0,0,100.41,64H74.35A15.9,15.9,0,0,0,63,68.68L28.7,103a16,16,0,0,0,9.07,27.16l38.47,5.37,44.21,44.21,5.37,38.49a15.94,15.94,0,0,0,10.78,12.92,16.11,16.11,0,0,0,5.1.83A15.91,15.91,0,0,0,153,227.3L187.32,193A16,16,0,0,0,192,181.65V155.59a4,4,0,0,0-6.83-2.82l-26.57,26.56a8,8,0,0,1-11.71-.42,8.2,8.2,0,0,1,.6-11.1l49.27-49.27h0C223.45,91.86,224.6,59.71,223.85,47.12Z"></path></svg></div>
+        <div><h3>실습 목적</h3><p>완성형 예제가 아닌, 단계별로 직접 확장하는 학습용 코드베이스</p></div>
+      </div>
+      <div class="stat-card">
+        <div class="icon-circle"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M232,64a32,32,0,1,0-40,31v17a8,8,0,0,1-8,8H96a23.84,23.84,0,0,0-8,1.38V95a32,32,0,1,0-16,0v66a32,32,0,1,0,16,0V144a8,8,0,0,1,8-8h88a24,24,0,0,0,24-24V95A32.06,32.06,0,0,0,232,64ZM64,64A16,16,0,1,1,80,80,16,16,0,0,1,64,64ZM96,192a16,16,0,1,1-16-16A16,16,0,0,1,96,192Z"></path></svg></div>
+        <div><h3>챕터별 브랜치</h3><p>각 레슨의 시작 상태를 브랜치(ch02-03 등)로 제공</p></div>
+      </div>
+      <div class="stat-card">
+        <div class="icon-circle"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M208,144a15.78,15.78,0,0,1-10.42,14.94L146,178l-19,51.62a15.92,15.92,0,0,1-29.88,0L78,178l-51.62-19a15.92,15.92,0,0,1,0-29.88L78,110l19-51.62a15.92,15.92,0,0,1,29.88,0L146,110l51.62,19A15.78,15.78,0,0,1,208,144ZM152,48h16V64a8,8,0,0,0,16,0V48h16a8,8,0,0,0,0-16H184V16a8,8,0,0,0-16,0V32H152a8,8,0,0,0,0,16Zm88,32h-8V72a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16h8v8a8,8,0,0,0,16,0V96h8a8,8,0,0,0,0-16Z"></path></svg></div>
+        <div><h3>결과물 공유</h3><p>claude-hunt.com에서 수강생 결과물을 함께 확인</p></div>
+      </div>
+    </div>
+  </div>
+  </div>
+</section>
+
+<section id="s3" class="light" data-slide="3">
+  <p class="kicker">기술 스택</p>
+  <p class="page-num">03 / 10</p>
+  <div class="content">
+    <h2>Modern Frontend Stack</h2>
+    <p class="muted" style="margin-top:0.8rem;">빠른 개발 경험과 최신 React 패턴을 함께 익힐 수 있는 구성</p>
+    <div class="stack-grid">
+      <div class="stack-card">
+        <div class="icon-circle"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M220,169.09l-92,53.65L36,169.09A8,8,0,0,0,28,182.91l96,56a8,8,0,0,0,8.06,0l96-56A8,8,0,1,0,220,169.09Z"></path><path d="M220,121.09l-92,53.65L36,121.09A8,8,0,0,0,28,134.91l96,56a8,8,0,0,0,8.06,0l96-56A8,8,0,1,0,220,121.09Z"></path><path d="M28,86.91l96,56a8,8,0,0,0,8.06,0l96-56a8,8,0,0,0,0-13.82l-96-56a8,8,0,0,0-8.06,0l-96,56a8,8,0,0,0,0,13.82Z"></path></svg></div>
+        <h3>Next.js 16</h3>
+        <p>App Router · Turbopack</p>
+      </div>
+      <div class="stack-card">
+        <div class="icon-circle"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM92.8,145.6a8,8,0,1,1-9.6,12.8l-32-24a8,8,0,0,1,0-12.8l32-24a8,8,0,0,1,9.6,12.8L69.33,128Zm58.89-71.4-32,112a8,8,0,1,1-15.38-4.4l32-112a8,8,0,0,1,15.38,4.4Zm53.11,60.2-32,24a8,8,0,0,1-9.6-12.8L186.67,128,163.2,110.4a8,8,0,1,1,9.6-12.8l32,24a8,8,0,0,1,0,12.8Z"></path></svg></div>
+        <h3>React 19</h3>
+        <p>최신 Server Component 패턴</p>
+      </div>
+      <div class="stack-card">
+        <div class="icon-circle"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M216,24H72A40,40,0,0,0,32,64v72a24,24,0,0,0,24,24h48l-7.89,46.67A8.42,8.42,0,0,0,96,208a32,32,0,0,0,64,0,8.42,8.42,0,0,0-.11-1.33L152,160h48a24,24,0,0,0,24-24V32A8,8,0,0,0,216,24ZM72,40H176V80a8,8,0,0,0,16,0V40h16v72H48V64A24,24,0,0,1,72,40Z"></path></svg></div>
+        <h3>Tailwind CSS v4</h3>
+        <p>유틸리티 기반 스타일링</p>
+      </div>
+      <div class="stack-card">
+        <div class="icon-circle"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M223.68,66.15,135.68,18a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32l80.35,44L178.57,92.29l-80.35-44Zm0,88L47.65,76,81.56,57.43l80.35,44Zm88,55.85h0l-80,43.79V133.83l32-17.51V152a8,8,0,0,0,16,0V107.56l32-17.51v85.76Z"></path></svg></div>
+        <h3>shadcn/ui</h3>
+        <p>radix-maia 스타일 · taupe 베이스</p>
+      </div>
+      <div class="stack-card">
+        <div class="icon-circle"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M216,130.16q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.6,107.6,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.29,107.29,0,0,0-26.25-10.86,8,8,0,0,0-7.06,1.48L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.6,107.6,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z"></path></svg></div>
+        <h3>TypeScript</h3>
+        <p>ESLint · Prettier 정적 검증</p>
+      </div>
+      <div class="stack-card">
+        <div class="icon-circle"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm-91,94.25-40,32a8,8,0,1,1-10-12.5L107.19,128,75,102.25a8,8,0,1,1,10-12.5l40,32a8,8,0,0,1,0,12.5ZM176,168H136a8,8,0,0,1,0-16h40a8,8,0,0,1,0,16Z"></path></svg></div>
+        <h3>bun 1.3.6</h3>
+        <p>패키지 매니저 · 실행 런타임</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="s4" class="dark" data-slide="4">
+  <div class="glow" style="width:24rem;height:24rem;top:-8rem;left:-8rem;background:var(--purple);opacity:0.25;"></div>
+  <p class="kicker">아키텍처 원칙</p>
+  <p class="page-num">04 / 10</p>
+  <div class="content" id="arch">
+    <div class="icon-circle accent" style="width:3rem;height:3rem;"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M208,40H48A16,16,0,0,0,32,56v48a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V56A16,16,0,0,0,208,40ZM180,92a12,12,0,1,1,12-12A12,12,0,0,1,180,92Z"></path><path d="M208,136H48a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V152A16,16,0,0,0,208,136Zm-28,52a12,12,0,1,1,12-12A12,12,0,0,1,180,188Z"></path></svg></div>
+    <h2>Server Components 우선,<br />클라이언트 상태는 최소화.</h2>
+    <div class="rules">
+      <div class="rule"><span class="dot"></span><p>화면은 기본적으로 Server Component로 구성하고, 상호작용이 필요한 부분만 "use client"로 분리합니다.</p></div>
+      <div class="rule"><span class="dot"></span><p>todo-list.tsx 같은 상태 보유 컴포넌트만 클라이언트로 두고, 나머지는 서버에서 렌더링합니다.</p></div>
+      <div class="rule"><span class="dot"></span><p>정렬·필터 값처럼 화면 표시용 상태는 저장하지 않고, 실제 데이터(Todo)만 localStorage에 유지합니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="s5" class="light" data-slide="5">
+  <p class="kicker">핵심 기능 ① · 할 일 관리</p>
+  <p class="page-num">05 / 10</p>
+  <div class="content">
+    <h2>추가부터 우선순위·마감일까지</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="row"><div class="icon-circle"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M128,24A104,104,0,1,0,232,128,104.13,104.13,0,0,0,128,24Zm40,112H136v32a8,8,0,0,1-16,0V136H88a8,8,0,0,1,0-16h32V88a8,8,0,0,1,16,0v32h32a8,8,0,0,1,0,16Z"></path></svg></div><h3>추가 · 수정 · 삭제</h3></div>
+        <p>입력 후 즉시 목록에 반영되고, 텍스트를 비우고 저장하면 항목이 삭제됩니다.</p>
+      </div>
+      <div class="feature-card">
+        <div class="row"><div class="icon-circle"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M232,56V176a8,8,0,0,1-2.76,6c-15.28,13.23-29.89,18-43.82,18-18.91,0-36.57-8.74-53-16.85C105.87,170,82.79,158.61,56,179.77V224a8,8,0,0,1-16,0V56a8,8,0,0,1,2.77-6h0c36-31.18,68.31-15.21,96.79-1.12C167,62.46,190.79,74.2,218.76,50A8,8,0,0,1,232,56Z"></path></svg></div><h3>우선순위</h3></div>
+        <p>높음 · 보통 · 낮음 3단계로 지정하고, 색상 뱃지로 목록에서 바로 구분합니다.</p>
+      </div>
+      <div class="feature-card">
+        <div class="row"><div class="icon-circle"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM112,184a8,8,0,0,1-16,0V132.94l-4.42,2.22a8,8,0,0,1-7.16-14.32l16-8A8,8,0,0,1,112,120Zm56-8a8,8,0,0,1,0,16H136a8,8,0,0,1-6.4-12.8l28.78-38.37A8,8,0,1,0,145.07,132a8,8,0,1,1-13.85-8A24,24,0,0,1,176,136a23.76,23.76,0,0,1-4.84,14.45L152,176ZM48,80V48H72v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80Z"></path></svg></div><h3>마감일</h3></div>
+        <p>YYYY-MM-DD 형식의 마감일을 선택적으로 지정해 일정 관리를 돕습니다.</p>
+      </div>
+      <div class="feature-card">
+        <div class="row"><div class="icon-circle"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M243.31,136,144,36.69A15.86,15.86,0,0,0,132.69,32H40a8,8,0,0,0-8,8v92.69A15.86,15.86,0,0,0,36.69,144L136,243.31a16,16,0,0,0,22.63,0l84.68-84.68a16,16,0,0,0,0-22.63ZM84,96A12,12,0,1,1,96,84,12,12,0,0,1,84,96Z"></path></svg></div><h3>카테고리</h3></div>
+        <p>업무 · 개인 · 쇼핑 태그로 할 일의 맥락을 구분해 표시합니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="s6" class="light" data-slide="6">
+  <p class="kicker">핵심 기능 ② · 탐색 &amp; 개인화</p>
+  <p class="page-num">06 / 10</p>
+  <div class="content">
+    <h2>원하는 할 일을 빠르게 찾기</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="row"><div class="icon-circle"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M168,112a56,56,0,1,1-56-56A56,56,0,0,1,168,112Zm61.66,117.66a8,8,0,0,1-11.32,0l-50.06-50.07a88,88,0,1,1,11.32-11.31l50.06,50.06A8,8,0,0,1,229.66,229.66ZM112,184a72,72,0,1,0-72-72A72.08,72.08,0,0,0,112,184Z"></path></svg></div><h3>검색</h3></div>
+        <p>제목에 포함된 검색어로 목록을 즉시 필터링합니다(대소문자 무시).</p>
+      </div>
+      <div class="feature-card">
+        <div class="row"><div class="icon-circle"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M227.81,66.76l-.08.09L160,139.17v55.49A16,16,0,0,1,152.87,208l-32,21.34A16,16,0,0,1,96,216V139.17L28.27,66.85l-.08-.09A16,16,0,0,1,40,40H216a16,16,0,0,1,11.84,26.76Z"></path></svg></div><h3>필터</h3></div>
+        <p>전체 · 진행중 · 완료 상태와 카테고리별 필터를 함께 적용할 수 있습니다.</p>
+      </div>
+      <div class="feature-card">
+        <div class="row"><div class="icon-circle"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,72h96a8,8,0,0,1,0,16H72a8,8,0,0,1,0-16Zm40,112H72a8,8,0,0,1,0-16h40a8,8,0,0,1,0,16Zm8-48H72a8,8,0,0,1,0-16h48a8,8,0,0,1,0,16Zm77.66,29.66-24,24a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L160,164.69V120a8,8,0,0,1,16,0v44.69l10.34-10.35a8,8,0,0,1,11.32,11.32Z"></path></svg></div><h3>정렬</h3></div>
+        <p>생성일순 · 이름순 · 마감일순 중 원하는 기준으로 목록을 정렬합니다.</p>
+      </div>
+      <div class="feature-card">
+        <div class="row"><div class="icon-circle"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M240,96a8,8,0,0,1-8,8H216v16a8,8,0,0,1-16,0V104H184a8,8,0,0,1,0-16h16V72a8,8,0,0,1,16,0V88h16A8,8,0,0,1,240,96ZM144,56h8v8a8,8,0,0,0,16,0V56h8a8,8,0,0,0,0-16h-8V32a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16Zm65.14,94.33A88.07,88.07,0,0,1,105.67,46.86a8,8,0,0,0-10.6-9.06A96,96,0,1,0,218.2,160.93a8,8,0,0,0-9.06-10.6Z"></path></svg></div><h3>다크 모드</h3></div>
+        <p>d 키를 눌러 라이트/다크 테마를 즉시 전환할 수 있습니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="s7" class="light" data-slide="7">
+  <p class="kicker">데이터 모델</p>
+  <p class="page-num">07 / 10</p>
+  <div class="content" id="model">
+    <h2>하나의 Todo, 두 개의 고정 값 집합</h2>
+    <p class="muted" style="margin-top:0.6rem;font-family:var(--font-mono);font-size:0.85rem;">lib/types.ts</p>
+    <div class="grid">
+      <div class="schema-card">
+        <span class="type-name">Todo</span>
+        <div class="field">
+          <div class="sig"><span class="fname">id</span><span class="ftype">: string</span></div>
+          <div class="fdesc">고유 식별자 (crypto.randomUUID)</div>
+        </div>
+        <div class="field">
+          <div class="sig"><span class="fname">text</span><span class="ftype">: string</span></div>
+          <div class="fdesc">할 일 제목</div>
+        </div>
+        <div class="field">
+          <div class="sig"><span class="fname">completed</span><span class="ftype">: boolean</span></div>
+          <div class="fdesc">완료 여부</div>
+        </div>
+        <div class="field">
+          <div class="sig"><span class="fname">priority</span><span class="ftype">: Priority</span></div>
+          <div class="fdesc">high · medium · low</div>
+        </div>
+        <div class="field">
+          <div class="sig"><span class="fname">createdAt</span><span class="ftype">: number</span></div>
+          <div class="fdesc">생성 시각(ms), 정렬 기준</div>
+        </div>
+        <div class="field">
+          <div class="sig"><span class="fname">dueDate?</span><span class="ftype">: string</span></div>
+          <div class="fdesc">"YYYY-MM-DD" 형식, 선택값</div>
+        </div>
+        <div class="field">
+          <div class="sig"><span class="fname">category?</span><span class="ftype">: Category</span></div>
+          <div class="fdesc">work · personal · shopping, 선택값</div>
+        </div>
+      </div>
+      <div>
+        <div class="enum-block">
+          <h4>Priority</h4>
+          <div class="badge-row">
+            <span class="badge" style="color:#dc2626;">높음</span>
+            <span class="badge" style="color:#d97706;">보통</span>
+            <span class="badge" style="color:#6b7280;">낮음</span>
+          </div>
+        </div>
+        <div class="enum-block">
+          <h4>Category</h4>
+          <div class="badge-row">
+            <span class="badge" style="color:#2563eb;">업무</span>
+            <span class="badge" style="color:#059669;">개인</span>
+            <span class="badge" style="color:#7c3aed;">쇼핑</span>
+          </div>
+        </div>
+        <div class="note-card">데이터는 브라우저 localStorage에 저장되며, 마운트 이후 로드해 SSR hydration mismatch를 방지합니다.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="s8" class="light" data-slide="8">
+  <p class="kicker">프로젝트 구조</p>
+  <p class="page-num">08 / 10</p>
+  <div class="content">
+    <h2>역할별로 나뉜 디렉터리</h2>
+    <div class="dir-list">
+      <div class="dir-row">
+        <div class="icon-circle" style="width:2.2rem;height:2.2rem;"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M220,169.09l-92,53.65L36,169.09A8,8,0,0,0,28,182.91l96,56a8,8,0,0,0,8.06,0l96-56A8,8,0,1,0,220,169.09Z"></path><path d="M220,121.09l-92,53.65L36,121.09A8,8,0,0,0,28,134.91l96,56a8,8,0,0,0,8.06,0l96-56A8,8,0,1,0,220,121.09Z"></path><path d="M28,86.91l96,56a8,8,0,0,0,8.06,0l96-56a8,8,0,0,0,0-13.82l-96-56a8,8,0,0,0-8.06,0l-96,56a8,8,0,0,0,0,13.82Z"></path></svg></div>
+        <span class="name">app/</span>
+        <span class="desc">페이지 진입점 — Server Component로 레이아웃과 초기 화면 구성</span>
+      </div>
+      <div class="dir-row">
+        <div class="icon-circle" style="width:2.2rem;height:2.2rem;"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M223.68,66.15,135.68,18a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32l80.35,44L178.57,92.29l-80.35-44Zm0,88L47.65,76,81.56,57.43l80.35,44Zm88,55.85h0l-80,43.79V133.83l32-17.51V152a8,8,0,0,0,16,0V107.56l32-17.51v85.76Z"></path></svg></div>
+        <span class="name">components/</span>
+        <span class="desc">TodoList · TodoInput · TodoFilter 등 UI 컴포넌트 (shadcn/ui 기반)</span>
+      </div>
+      <div class="dir-row">
+        <div class="icon-circle" style="width:2.2rem;height:2.2rem;"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M216,130.16q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.6,107.6,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.29,107.29,0,0,0-26.25-10.86,8,8,0,0,0-7.06,1.48L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.6,107.6,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z"></path></svg></div>
+        <span class="name">hooks/</span>
+        <span class="desc">use-todos — 목록 상태와 localStorage 동기화를 담당하는 클라이언트 훅</span>
+      </div>
+      <div class="dir-row">
+        <div class="icon-circle" style="width:2.2rem;height:2.2rem;"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM92.8,145.6a8,8,0,1,1-9.6,12.8l-32-24a8,8,0,0,1,0-12.8l32-24a8,8,0,0,1,9.6,12.8L69.33,128Zm58.89-71.4-32,112a8,8,0,1,1-15.38-4.4l32-112a8,8,0,0,1,15.38,4.4Zm53.11,60.2-32,24a8,8,0,0,1-9.6-12.8L186.67,128,163.2,110.4a8,8,0,1,1,9.6-12.8l32,24a8,8,0,0,1,0,12.8Z"></path></svg></div>
+        <span class="name">lib/</span>
+        <span class="desc">types.ts · todo-utils.ts — 타입 정의와 정렬/검색 순수 함수</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="s9" class="light" data-slide="9">
+  <p class="kicker">학습 방식 &amp; 워크플로우</p>
+  <p class="page-num">09 / 10</p>
+  <div class="content" id="workflow">
+    <h2>브랜치로 배우고, bun으로 실행한다</h2>
+    <div class="grid">
+      <div>
+        <div class="step-title">
+          <div class="icon-circle"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M232,64a32,32,0,1,0-40,31v17a8,8,0,0,1-8,8H96a23.84,23.84,0,0,0-8,1.38V95a32,32,0,1,0-16,0v66a32,32,0,1,0,16,0V144a8,8,0,0,1,8-8h88a24,24,0,0,0,24-24V95A32.06,32.06,0,0,0,232,64ZM64,64A16,16,0,1,1,80,80,16,16,0,0,1,64,64ZM96,192a16,16,0,1,1-16-16A16,16,0,0,1,96,192Z"></path></svg></div>
+          <h3>챕터별 시작 브랜치</h3>
+        </div>
+        <p class="muted" style="margin-top:0.7rem;font-size:0.92rem;">각 레슨은 시작 시점 코드를 브랜치로 제공합니다. 안내된 브랜치로 전환한 뒤 그 챕터의 내용을 따라가면 됩니다.</p>
+        <div class="code-pill">git checkout ch02-03</div>
+
+        <div class="step-title">
+          <div class="icon-circle"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M223.68,66.15,135.68,18a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32l80.35,44L178.57,92.29l-80.35-44Zm0,88L47.65,76,81.56,57.43l80.35,44Zm88,55.85h0l-80,43.79V133.83l32-17.51V152a8,8,0,0,0,16,0V107.56l32-17.51v85.76Z"></path></svg></div>
+          <h3>컴포넌트 추가</h3>
+        </div>
+        <div class="code-pill">bunx --bun shadcn@latest add button</div>
+      </div>
+      <div class="terminal">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <div class="line cmd"><span class="dollar">$ </span>bun dev</div>
+        <div class="line cmt"># 개발 서버 실행</div>
+        <div class="line cmd"><span class="dollar">$ </span>bun run build</div>
+        <div class="line cmt"># 프로덕션 빌드</div>
+        <div class="line cmd"><span class="dollar">$ </span>bun run start</div>
+        <div class="line cmt"># 빌드 결과 실행</div>
+        <div class="line cmd"><span class="dollar">$ </span>bun run lint</div>
+        <div class="line cmt"># ESLint</div>
+        <div class="line cmd"><span class="dollar">$ </span>bun run typecheck</div>
+        <div class="line cmt"># tsc --noEmit</div>
+        <div class="line cmd"><span class="dollar">$ </span>bun run format</div>
+        <div class="line cmt"># Prettier 포맷팅</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="s10" class="dark" data-slide="10">
+  <div class="glow" style="width:26rem;height:26rem;bottom:-10rem;right:-6rem;background:var(--accent);opacity:0.22;"></div>
+  <div class="glow" style="width:20rem;height:20rem;top:-8rem;left:-8rem;background:var(--purple);opacity:0.25;"></div>
+  <div class="content" id="closing">
+    <div class="icon-circle accent" style="width:3.4rem;height:3.4rem;"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"></path></svg></div>
+    <h2>Claude Code와 함께,<br />작은 앱으로 익히는 실전 개발</h2>
+    <p class="section-label">관련 링크</p>
+    <p class="link-line">강의 본문 — docs.claude-hunt.com</p>
+    <p class="link-line">수강생 결과물 공유 — claude-hunt.com</p>
+    <hr />
+    <p class="section-label">Contributors</p>
+    <p class="link-line">토이크레인 — Frontend Developer</p>
+  </div>
+</section>
+
+<script>
+  const sections = Array.from(document.querySelectorAll("section[data-slide]"));
+  const dots = Array.from(document.querySelectorAll("#navdots a"));
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const idx = sections.indexOf(entry.target);
+          dots.forEach((d, i) => d.classList.toggle("active", i === idx));
+        }
+      });
+    },
+    { threshold: 0.55 }
+  );
+  sections.forEach((s) => io.observe(s));
+</script>

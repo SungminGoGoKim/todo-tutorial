@@ -2,6 +2,10 @@
 
 [Claude Code Playbook](https://docs.claude-hunt.com) 강의의 실습용 저장소입니다. Next.js 와 shadcn/ui 로 시작하는 작은 Todo 앱을 단계별로 발전시키며 Claude Code 사용법을 익힙니다.
 
+## 프로젝트 개요
+
+할 일을 추가·완료·삭제할 수 있는 최소 기능의 Todo 앱입니다. Server Components 를 우선으로 사용하고 클라이언트 상태는 최소화하는 방향으로 구현되어 있으며, 각 챕터가 진행됨에 따라 기능이 브랜치 단위로 하나씩 추가됩니다.
+
 ## 관련 링크
 
 - 강의 본문: https://docs.claude-hunt.com
@@ -18,9 +22,15 @@
 
 ## 시작하기
 
+### 사전 준비
+
+- [bun](https://bun.sh) 1.3.6 이상
+
+### 설치 및 실행
+
 ```bash
-bun install
-bun dev
+bun install   # 의존성 설치
+bun dev       # 개발 서버 실행
 ```
 
 개발 서버는 기본적으로 [http://localhost:3000](http://localhost:3000) 에서 열립니다.
